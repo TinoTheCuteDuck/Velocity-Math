@@ -9,11 +9,12 @@
 #include <ostream>
 #include <utility>
 
+namespace Velocity::Math {
 struct Mat3 {
-  private:
+private:
     float m[3][3]; // Column major [column][row]
 
-  public:
+public:
     // Constructors
     constexpr Mat3() : m({1, 0, 0}, {0, 1, 0}, {0, 0, 1}) {}
     constexpr Mat3(const float scale) : m({scale, 0, 0}, {0, scale, 0}, {0, 0, scale}) {}
@@ -365,3 +366,4 @@ struct Mat3 {
 
 constexpr Mat3 Mat3::zero = Mat3(0.0f);
 constexpr Mat3 Mat3::identity = Mat3(1.0f);
+}

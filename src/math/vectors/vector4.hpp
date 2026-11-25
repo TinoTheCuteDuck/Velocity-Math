@@ -9,6 +9,7 @@
 #include <cstddef>
 #include <ostream>
 
+namespace Velocity::Math {
 struct Vector4 {
     // Members
     union { float x, r, s; };
@@ -301,10 +302,10 @@ struct Vector4 {
     }
     [[nodiscard]] constexpr Vector4 reciprocal() const {
         return {
-            1.0f / x,
-            1.0f / y,
-            1.0f / z,
-            1.0f / w
+            std::abs(x) > VELOCITY_MATH_EPSILON ? 1.0f / x : 0.0f,
+            std::abs(y) > VELOCITY_MATH_EPSILON ? 1.0f / y : 0.0f,
+            std::abs(z) > VELOCITY_MATH_EPSILON ? 1.0f / z : 0.0f,
+            std::abs(w) > VELOCITY_MATH_EPSILON ? 1.0f / w : 0.0f,
         };
     }
     [[nodiscard]] constexpr float length() const {
@@ -376,11 +377,8 @@ struct Vector4 {
     static constexpr Vector4 lerp(const Vector4& a, const Vector4& b, const float t) {
         return a + t * (b - a);
     }
-    template <typename Easing>
-    static constexpr Vector4 lerp(const Vector4& a, const Vector4& b, const float t, Easing&& easing) {
-        return a + easing(t) * (b - a);
-    }
 };
 
 constexpr Vector4 Vector4::zero = Vector4(0.0f);
 constexpr Vector4 Vector4::one = Vector4(1.0f);
+}

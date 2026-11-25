@@ -11,11 +11,12 @@
 #include <ostream>
 #include <utility>
 
+namespace Velocity::Math {
 struct Mat4 {
-  private:
+private:
     float m[4][4]; // Column major [column][row]
 
-  public:
+public:
     // Constructors
     constexpr Mat4() : m({ 1, 0, 0, 0 }, { 0, 1, 0, 0 }, { 0, 0, 1, 0 }, { 0, 0, 0, 1 }) {}
     constexpr Mat4(const float scale) : m({ scale, 0, 0, 0 }, { 0, scale, 0, 0 }, { 0, 0, scale, 0 }, { 0, 0, 0, scale }) {}
@@ -492,7 +493,7 @@ struct Mat4 {
         };
     }
 
-  private:
+private:
     // Private utility methods
     static constexpr float determinant3x3(const float c0r0, const float c0r1, const float c0r2, const float c1r0, const float c1r1, const float c1r2, const float c2r0, const float c2r1, const float c2r2) {
         return c0r0 * (c1r1 * c2r2 - c2r1 * c1r2) -
@@ -503,3 +504,4 @@ struct Mat4 {
 
 constexpr Mat4 Mat4::zero = Mat4(0.0f);
 constexpr Mat4 Mat4::identity = Mat4(1.0f);
+}

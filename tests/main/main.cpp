@@ -1,21 +1,28 @@
+#include "math/matrices/mat2.hpp"
+#include "math/matrices/mat3.hpp"
 #include "math/matrices/mat4.hpp"
-//
-// #include "math/vectors/vector3.hpp"
-// #include "math/vectors/vector4.hpp"
+
+#include "math/vectors/vector2.hpp"
+#include "math/vectors/vector3.hpp"
+#include "math/vectors/vector4.hpp"
+
 #include "math/quaternion.hpp"
+#include "math/angles.hpp"
 
 #include <iostream>
-#include <cmath>
 
-constexpr float degreesToRadians = std::numbers::pi / 180;
-constexpr float radiansToDegrees = 180 / std::numbers::pi;
+using namespace Velocity::Math;
 
 int main() {
-    Vector3 rotation = Vector3(23.4f * degreesToRadians, 68.6f * degreesToRadians, 41.3f * degreesToRadians);
-    Quaternion q = Quaternion::fromEuler(rotation);
+    Quaternion a = Quaternion::identity;
+    Quaternion b = Quaternion::fromAxis(Vector3(0, 1, 0), 90 * Angles::degreesToRadians);
+    float t = 0.0f;
 
-    std::cout << Vector4(0.71, 0.0, 0.0, 0.71).reciprocal() << std::endl;
-
-
+    while (t <= 1.0f) {
+        Quaternion lerped = Quaternion::slerp(a, b, t);
+        Vector4 axis = lerped.toAxis();
+        std::cout << Vector4(axis.xyz(), axis.w * Angles::radiansToDegrees) << std::endl;
+        t += 0.01f;
+    }
     return 0;
 }
