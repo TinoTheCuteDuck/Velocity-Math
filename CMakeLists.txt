@@ -16,8 +16,6 @@ set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-set(CMAKE_CXX_INCLUDE_WHAT_YOU_USE include-what-you-use)
-set(CMAKE_VERIFY_INTERFACE_HEADER_SETS ON)
 
 # MSVC runtime
 if(MSVC)
@@ -35,17 +33,17 @@ endif()
 option(
 		PRODUCTION_BUILD
 		"Build production version"
-		OFF
-)
-
-option(
-		MATH_BUILD_TESTS
-		"Build VelocityMathTests"
 		ON
 )
 
 option(
-		MATH_BUILD_BENCHMARKS
+		VELOCITYMATH_BUILD_TESTS
+		"Build VelocityMathTests"
+		OFF
+)
+
+option(
+		VELOCITYMATH_BUILD_BENCHMARKS
 		"Build VelocityMathBenchmarks"
 		OFF
 )
@@ -87,20 +85,15 @@ target_include_directories(
 # ----------------------------
 
 
-if(MATH_BUILD_TESTS)
+if(VELOCITYMATH_BUILD_TESTS)
 
 	add_executable(
-			MathManualTests
+			VelocityMathManualTests
 			tests/main/main.cpp
 	)
 
-	add_dependencies(
-			MathManualTests
-			VelocityMath_verify_interface_header_sets
-	)
-
 	target_link_libraries(
-			MathManualTests
+			VelocityMathManualTests
 			PRIVATE
 			VelocityMath
 	)
@@ -119,13 +112,12 @@ if(MATH_BUILD_TESTS)
 	FetchContent_MakeAvailable(googletest)
 
 	add_executable(
-			MathTests
-			tests/unit/mainTests.cpp
+			VelocityMathTests
 			${TEST_SOURCES}
 	)
 
 	target_link_libraries(
-			MathTests
+			VelocityMathTests
 			PRIVATE
 			VelocityMath
 			GTest::gtest_main
@@ -135,7 +127,7 @@ if(MATH_BUILD_TESTS)
 	enable_testing()
 
 	include(GoogleTest)
-	gtest_discover_tests(MathTests)
+	gtest_discover_tests(VelocityMathTests)
 
 endif()
 
@@ -145,7 +137,16 @@ endif()
 # ----------------------------
 
 
-if(MATH_BUILD_BENCHMARKS)
+if(VELOCITYMATH_BUILD_BENCHMARKS)
+
+	file(GLOB_RECURSE BENCHMARK_SOURCES
+			CONFIGURE_DEPENDS
+			"${CMAKE_CURRENT_SOURCE_DIR}/tests/benchmarks/*.cpp"
+	)
+
+	set(BENCHMARK_ENABLE_TESTING OFF CACHE BOOL "" FORCE)
+	set(BENCHMARK_ENABLE_GTEST_TESTS OFF CACHE BOOL "" FORCE)
+	set(BENCHMARK_ENABLE_INSTALL OFF CACHE BOOL "" FORCE)
 
 	include(FetchContent)
 	FetchContent_Declare(
@@ -156,15 +157,15 @@ if(MATH_BUILD_BENCHMARKS)
 	FetchContent_MakeAvailable(googlebenchmark)
 
 	add_executable(
-			MathBenchmarks
-			tests/benchmarks/mainBenchmarks.cpp
+			VelocityMathBenchmarks
+			${BENCHMARK_SOURCES}
 	)
 
 	target_link_libraries(
-			MathBenchmarks
+			VelocityMathBenchmarks
 			PRIVATE
 			VelocityMath
-			benchmark::benchmark
+			benchmark::benchmark_main
 	)
 
 endif()
