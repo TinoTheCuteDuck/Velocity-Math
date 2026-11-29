@@ -3,10 +3,10 @@
 #include "math/defines.hpp"
 #include "math/vectors/vector2.hpp"
 
-#include <ostream>
 #include <algorithm>
 #include <cmath>
 #include <cstddef>
+#include <ostream>
 #include <utility>
 
 namespace Velocity::Math {
@@ -200,13 +200,26 @@ public:
 
         return result;
     }
+    friend Mat2 operator*(const float scalar, const Mat2& mat) {
+        return mat * scalar;
+    }
     constexpr Mat2 operator-() const {
         return *this * -1.0f;
     }
     constexpr float* operator[](const size_t column) {
+        if (column >= 2 || column < 0) {
+            VELOCITY_MATH_ERROR("Tried to access column index out of bounds on Mat2");
+            return m[0];
+        }
+
         return m[column];
     }
     constexpr const float* operator[](const size_t column) const {
+        if (column >= 2 || column < 0) {
+            VELOCITY_MATH_ERROR("Tried to access column index out of bounds on Mat2");
+            return m[0];
+        }
+
         return m[column];
     }
     constexpr bool operator==(const Mat2& other) const {
@@ -241,12 +254,28 @@ public:
 
     // Member methods
     [[nodiscard]] constexpr Vector2 column(const size_t index) const {
+        if (index >= 2 || index < 0) {
+            VELOCITY_MATH_ERROR("Tried to access column index out of bounds on Mat2");
+            return {
+                m[0][0],
+                m[0][1]
+            };
+        }
+
         return {
             m[index][0],
             m[index][1]
         };
     }
     [[nodiscard]] constexpr Vector2 row(const size_t index) const {
+        if (index >= 2 || index < 0) {
+            VELOCITY_MATH_ERROR("Tried to access row index out of bounds on Mat2");
+            return {
+                m[0][0],
+                m[0][1]
+            };
+        }
+
         return {
             m[0][index],
             m[1][index]

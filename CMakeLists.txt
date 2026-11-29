@@ -40,13 +40,13 @@ option(
 
 option(
 		MATH_BUILD_TESTS
-		"Build JSONParserTests"
+		"Build VelocityMathTests"
 		ON
 )
 
 option(
 		MATH_BUILD_BENCHMARKS
-		"Build JSONParserBenchmarks"
+		"Build VelocityMathBenchmarks"
 		OFF
 )
 
@@ -105,6 +105,11 @@ if(MATH_BUILD_TESTS)
 			VelocityMath
 	)
 
+	file(GLOB_RECURSE TEST_SOURCES
+			CONFIGURE_DEPENDS
+			"${CMAKE_CURRENT_SOURCE_DIR}/tests/unit/*.cpp"
+	)
+
 	include(FetchContent)
 	FetchContent_Declare(
 			googletest
@@ -116,6 +121,7 @@ if(MATH_BUILD_TESTS)
 	add_executable(
 			MathTests
 			tests/unit/mainTests.cpp
+			${TEST_SOURCES}
 	)
 
 	target_link_libraries(

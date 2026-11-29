@@ -212,13 +212,26 @@ public:
 
         return result;
     }
+    friend Mat4 operator*(const float scalar, const Mat4& mat) {
+        return mat * scalar;
+    }
     constexpr Mat4 operator-() const {
         return *this * -1.0f;
     }
     constexpr float* operator[](const size_t column) {
+        if (column >= 4 || column < 0) {
+            VELOCITY_MATH_ERROR("Tried to access column index out of bounds on Mat4");
+            return m[0];
+        }
+
         return m[column];
     }
     constexpr const float* operator[](const size_t column) const {
+        if (column >= 4 || column < 0) {
+            VELOCITY_MATH_ERROR("Tried to access column index out of bounds on Mat4");
+            return m[0];
+        }
+
         return m[column];
     }
     constexpr bool operator==(const Mat4& other) const {
@@ -253,6 +266,16 @@ public:
 
     // Member methods
     [[nodiscard]] constexpr Vector4 column(const size_t index) const {
+        if (index >= 4|| index < 0) {
+            VELOCITY_MATH_ERROR("Tried to access column index out of bounds on Mat4");
+            return {
+                m[0][0],
+                m[0][1],
+                m[0][2],
+                m[0][3]
+            };
+        }
+
         return {
             m[index][0],
             m[index][1],
@@ -261,6 +284,16 @@ public:
         };
     }
     [[nodiscard]] constexpr Vector4 row(const size_t index) const {
+        if (index >= 4|| index < 0) {
+            VELOCITY_MATH_ERROR("Tried to access column index out of bounds on Mat4");
+            return {
+                m[0][0],
+                m[0][1],
+                m[0][2],
+                m[0][3]
+            };
+        }
+
         return {
             m[0][index],
             m[1][index],
@@ -432,13 +465,24 @@ public:
         return {
             Vector4(right, 0.0f),
             Vector4(up, 0.0f),
-            Vector4(forward, 0.0f),
+            Vector4(-forward, 0.0f),
             Vector4(0.0f, 0.0f, 0.0f, 1.0f)
         };
     }
 
     // Right-handed -z forward perspective
+    // FOV must be below 180° and above 0°
     static constexpr Mat4 perspective(const float FOV, const float aspectRatio, const float zNear, const float zFar) {
+        if (std::abs(aspectRatio) < VELOCITY_MATH_EPSILON) {
+            VELOCITY_MATH_ERROR("Tried to make projection matrix with zero aspect ratio");
+            return identity;
+        }
+
+        if (std::abs(zNear) < VELOCITY_MATH_EPSILON) {
+            VELOCITY_MATH_ERROR("Tried to make projection matrix with zero near clipping plane");
+            return identity;
+        }
+
         Mat4 m = zero;
         const float t = zNear * std::tan(FOV / 2);
         const float r = aspectRatio * t;
@@ -452,7 +496,18 @@ public:
         return m;
     }
     // Right-handed -z forward infinite far perspective
+    // FOV must be below 180° and above 0°
     static constexpr Mat4 perspective(const float FOV, const float aspectRatio, const float zNear) {
+        if (std::abs(aspectRatio) < VELOCITY_MATH_EPSILON) {
+            VELOCITY_MATH_ERROR("Tried to make projection matrix with zero aspect ratio");
+            return identity;
+        }
+
+        if (std::abs(zNear) < VELOCITY_MATH_EPSILON) {
+            VELOCITY_MATH_ERROR("Tried to make projection matrix with zero near clipping plane");
+            return identity;
+        }
+
         Mat4 m = zero;
         const float t = zNear * std::tan(FOV / 2);
         const float r = aspectRatio * t;
@@ -467,6 +522,11 @@ public:
     }
     // Right-handed -z forward
     static constexpr Mat4 orthographic(const float left, const float right, const float bottom, const float top, const float zNear, const float zFar) {
+        if (std::abs(right - left) < VELOCITY_MATH_EPSILON || std::abs(top - bottom) < VELOCITY_MATH_EPSILON || std::abs(zFar - zNear) < VELOCITY_MATH_EPSILON) {
+            VELOCITY_MATH_ERROR("Tried to make orthographic projection matrix with zero denominator");
+            return identity;
+        }
+
         Mat4 m = zero;
 
         m[0][0] = 2 / (right - left);
@@ -481,11 +541,21 @@ public:
     }
     // Right-handed -z forward
     static constexpr Mat4 lookAt(const Vector3& eye, const Vector3& target, const Vector3& worldUp) {
+        if (Vector3::distanceSquared(eye, target) < VELOCITY_MATH_EPSILON) {
+            VELOCITY_MATH_ERROR("The distance between eye and target has to be larger than zero");
+            return identity;
+        }
+
+        if (worldUp.lengthSquared() < VELOCITY_MATH_EPSILON) {
+            VELOCITY_MATH_ERROR("WorldUp has to have a larger length than zero");
+            return identity;
+        }
+
         const Vector3 forward = (target - eye).normalize();
         const Vector3 right = Vector3::cross(forward, worldUp).normalize();
         const Vector3 up = Vector3::cross(right, forward);
 
-        return Mat4{
+        return {
             Vector4(right.x, up.x, -forward.x, 0),
             Vector4(right.y, up.y, -forward.y, 0),
             Vector4(right.z, up.z, -forward.z, 0),

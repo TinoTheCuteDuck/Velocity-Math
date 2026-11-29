@@ -24,8 +24,8 @@ struct Vector2 {
     // Static constants
     static const Vector2 zero;
     static const Vector2 one;
-    static const Vector2 up;
     static const Vector2 right;
+    static const Vector2 up;
 
     // Compound vector assignment
     constexpr Vector2& operator+=(const Vector2& other) {
@@ -270,6 +270,11 @@ struct Vector2 {
     }
     static constexpr Vector2 reflect(const Vector2& incident, const Vector2& normal) {
         // normal vector must be normalized
+        if (normal.lengthSquared() < VELOCITY_MATH_EPSILON) {
+            VELOCITY_MATH_ERROR("Attempted to reflect Vector2 with length zero normal");
+            return incident;
+        }
+
         const Vector2 projected = dot(incident, normal) * normal;
         const Vector2 tangential = incident - projected;
         const Vector2 reflected = tangential - projected;
@@ -277,6 +282,11 @@ struct Vector2 {
     }
     static constexpr Vector2 refract(const Vector2& incident, const Vector2& normal, const float eta) {
         // normal and incident vector must be normalized
+        if (incident.lengthSquared() < VELOCITY_MATH_EPSILON || normal.lengthSquared() < VELOCITY_MATH_EPSILON) {
+            VELOCITY_MATH_ERROR("Attempted to refract Vector4 with length zero incident or normal");
+            return incident;
+        }
+
         const Vector2 incidentPerpendicular = dot(incident, normal) * normal;
         const Vector2 incidentParallel = incident - incidentPerpendicular;
         const Vector2 refractedParallel = incidentParallel * eta;

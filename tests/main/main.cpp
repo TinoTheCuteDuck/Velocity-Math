@@ -14,15 +14,13 @@
 using namespace Velocity::Math;
 
 int main() {
-    Quaternion a = Quaternion::identity;
-    Quaternion b = Quaternion::fromAxis(Vector3(0, 1, 0), 90 * Angles::degreesToRadians);
-    float t = 0.0f;
+    Vector2 coolDuck(0, 0);
+    Vector2 secondCoolDuck(0, 0);
 
-    while (t <= 1.0f) {
-        Quaternion lerped = Quaternion::slerp(a, b, t);
-        Vector4 axis = lerped.toAxis();
-        std::cout << Vector4(axis.xyz(), axis.w * Angles::radiansToDegrees) << std::endl;
-        t += 0.01f;
-    }
+    Mat2 abawd(1);
+    Vector2 a = Vector2::right;
+
+
+    std::cout << 1920.0f / 1920<< std::endl;;
     return 0;
 }

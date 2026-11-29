@@ -1,5 +1,6 @@
 #pragma once
 
+#include "angles.hpp"
 #include "defines.hpp"
 #include "math/vectors/vector2.hpp"
 #include "math/vectors/vector3.hpp"
@@ -24,9 +25,10 @@ struct Quaternion {
     constexpr Quaternion(const float x, const Vector2& vec, const float w) : x(x), y(vec.x), z(vec.y), w(w) {}
     constexpr Quaternion(const float x, const float y, const Vector2& vec) : x(x), y(y), z(vec.x), w(vec.y) {}
     constexpr Quaternion(const Vector2& vec1, const Vector2& vec2) : x(vec1.x), y(vec1.y), z(vec2.x), w(vec2.y) {}
-    constexpr Quaternion(const Vector3& vec, const float scalar) : x(vec.x), y(vec.y), z(vec.z), w(scalar) {}
-    constexpr Quaternion(const float scalar, const Vector3& vec) : x(scalar), y(vec.x), z(vec.y), w(vec.z) {}
+    constexpr Quaternion(const Vector3& vec, const float w) : x(vec.x), y(vec.y), z(vec.z), w(w) {}
+    constexpr Quaternion(const float x, const Vector3& vec) : x(x), y(vec.x), z(vec.y), w(vec.z) {}
     constexpr Quaternion(const Vector4& vec) : x(vec.x), y(vec.y), z(vec.z), w(vec.w) {}
+    constexpr Quaternion(const float values[4]) : x(values[0]), y(values[1]), z(values[2]), w(values[3]) {}
 
     // Static constants
     static const Quaternion zero;
@@ -120,6 +122,11 @@ struct Quaternion {
         return *this;
     }
     constexpr Quaternion& operator/=(const float scalar) {
+        if (std::abs(scalar) < VELOCITY_MATH_EPSILON) {
+            VELOCITY_MATH_ERROR("Tried to divide Quaternion by zero");
+            return *this;
+        }
+
         x /= scalar;
         y /= scalar;
         z /= scalar;
@@ -154,6 +161,11 @@ struct Quaternion {
         };
     }
     constexpr Quaternion operator/(const float scalar) const {
+        if (std::abs(scalar) < VELOCITY_MATH_EPSILON) {
+            VELOCITY_MATH_ERROR("Tried to divide Quaternion by zero");
+            return *this;
+        }
+
         return {
             x / scalar,
             y / scalar,
@@ -164,12 +176,7 @@ struct Quaternion {
 
     // Miscellaneous operators
     friend constexpr Quaternion operator*(const float scalar, const Quaternion& quaternion) {
-        return {
-            quaternion.x * scalar,
-            quaternion.y * scalar,
-            quaternion.z * scalar,
-            quaternion.w * scalar,
-        };
+        return quaternion * scalar;
     }
     constexpr Vector3 operator*(const Vector3& vector) const {
         const Quaternion vq = {vector, 0.0f};
@@ -275,12 +282,23 @@ struct Quaternion {
         return {-x, -y, -z, w};
     }
     constexpr Quaternion& invert() {
-        conjugate() /= magnitudeSquared();
+        const float magSquared = magnitudeSquared();
+        if (std::abs(magSquared) < VELOCITY_MATH_EPSILON) {
+            VELOCITY_MATH_ERROR("Tried to invert Quaternion with zero magnitude");
+            return *this;
+        }
 
+        conjugate() /= magSquared;
         return *this;
     }
     [[nodiscard]] constexpr Quaternion inverse() const {
-        return conjugated() / magnitudeSquared();
+        const float magSquared = magnitudeSquared();
+        if (std::abs(magSquared) < VELOCITY_MATH_EPSILON) {
+            VELOCITY_MATH_ERROR("Tried to inverse Quaternion with zero magnitude");
+            return *this;
+        }
+
+        return conjugated() / magSquared;
     }
 
     [[nodiscard]] constexpr float magnitude() const {
@@ -291,11 +309,20 @@ struct Quaternion {
     }
 
     [[nodiscard]] constexpr Vector3 toEuler() const {
-        const Vector3 xColumn = *this * Vector3(1, 0, 0);
-        const Vector3 yColumn = *this * Vector3(0, 1, 0);
-        const Vector3 zColumn = *this * Vector3(0, 0, 1);
+        const Vector3 xColumn = *this * Vector3::right;
+        const Vector3 yColumn = *this * Vector3::up;
+        const Vector3 zColumn = *this * -Vector3::forward;
 
-        const float yaw = std::asin(zColumn.x);
+        const float yaw = std::asin(std::clamp(zColumn.x, -1.0f, 1.0f));
+        if (1.0f - std::abs(zColumn.x) < VELOCITY_MATH_EPSILON) {
+            float pitch = std::atan2(xColumn.y, yColumn.y);
+
+           if (zColumn.x < 0.0f)
+               pitch = -pitch;
+
+            return {pitch, std::copysign(Angles::PI / 2.0f, zColumn.x), 0.0f};
+        }
+
         const float pitch = std::atan2(-zColumn.y / std::cos(yaw), zColumn.z / std::cos(yaw));
         const float roll = std::atan2(-yColumn.x / std::cos(yaw), xColumn.x / std::cos(yaw));
 
@@ -333,9 +360,9 @@ struct Quaternion {
     }
 
     static constexpr Quaternion fromEuler(const float pitch, const float yaw, const float roll) {
-        const Quaternion qx = {std::sin(pitch * 0.5f) * 1.0f, 0.0f, 0.0f, std::cos(pitch * 0.5f)};
-        const Quaternion qy = {0.0f, std::sin(yaw * 0.5f) * 1.0f, 0.0f, std::cos(yaw * 0.5f)};
-        const Quaternion qz = {0.0f, 0.0f, std::sin(roll * 0.5f) * 1.0f, std::cos(roll * 0.5f)};
+        const Quaternion qx = {std::sin(pitch * 0.5f), 0.0f, 0.0f, std::cos(pitch * 0.5f)};
+        const Quaternion qy = {0.0f, std::sin(yaw * 0.5f), 0.0f, std::cos(yaw * 0.5f)};
+        const Quaternion qz = {0.0f, 0.0f, std::sin(roll * 0.5f), std::cos(roll * 0.5f)};
 
         return qx * qy * qz;
     }
@@ -347,9 +374,9 @@ struct Quaternion {
         return qx * qy * qz;
     }
     static constexpr Quaternion fromEulerZYX(const float pitch, const float yaw, const float roll) {
-        const Quaternion qx = {std::sin(pitch * 0.5f) * 1.0f, 0.0f, 0.0f, std::cos(pitch * 0.5f)};
-        const Quaternion qy = {0.0f, std::sin(yaw * 0.5f) * 1.0f, 0.0f, std::cos(yaw * 0.5f)};
-        const Quaternion qz = {0.0f, 0.0f, std::sin(roll * 0.5f) * 1.0f, std::cos(roll * 0.5f)};
+        const Quaternion qx = {std::sin(pitch * 0.5f), 0.0f, 0.0f, std::cos(pitch * 0.5f)};
+        const Quaternion qy = {0.0f, std::sin(yaw * 0.5f), 0.0f, std::cos(yaw * 0.5f)};
+        const Quaternion qz = {0.0f, 0.0f, std::sin(roll * 0.5f), std::cos(roll * 0.5f)};
 
         return qz * qy * qx;
     }

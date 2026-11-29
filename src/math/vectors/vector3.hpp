@@ -28,8 +28,8 @@ struct Vector3 {
     // Static constants
     static const Vector3 zero;
     static const Vector3 one;
-    static const Vector3 up;
     static const Vector3 right;
+    static const Vector3 up;
     static const Vector3 forward;
 
     // Compound vector assignment
@@ -309,6 +309,11 @@ struct Vector3 {
     }
     static constexpr Vector3 reflect(const Vector3& incident, const Vector3& normal) {
         // normal vector must be normalized
+        if (normal.lengthSquared() < VELOCITY_MATH_EPSILON) {
+            VELOCITY_MATH_ERROR("Attempted to reflect Vector3 with length zero normal");
+            return incident;
+        }
+
         const Vector3 projected = dot(incident, normal) * normal;
         const Vector3 tangential = incident - projected;
         const Vector3 reflected = tangential - projected;
@@ -316,6 +321,11 @@ struct Vector3 {
     }
     static constexpr Vector3 refract(const Vector3& incident, const Vector3& normal, const float eta) {
         // normal and incident vector must be normalized
+        if (incident.lengthSquared() < VELOCITY_MATH_EPSILON || normal.lengthSquared() < VELOCITY_MATH_EPSILON) {
+            VELOCITY_MATH_ERROR("Attempted to refract Vector4 with length zero incident or normal");
+            return incident;
+        }
+
         const Vector3 incidentPerpendicular = dot(incident, normal) * normal;
         const Vector3 incidentParallel = incident - incidentPerpendicular;
         const Vector3 refractedParallel = incidentParallel * eta;

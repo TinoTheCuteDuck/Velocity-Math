@@ -208,13 +208,26 @@ public:
 
         return result;
     }
+    friend Mat3 operator*(const float scalar, const Mat3& mat) {
+        return mat * scalar;
+    }
     constexpr Mat3 operator-() const {
         return *this * -1.0f;
     }
     constexpr float* operator[](const size_t column) {
+        if (column >= 3 || column < 0) {
+            VELOCITY_MATH_ERROR("Tried to access column index out of bounds on Mat3");
+            return m[0];
+        }
+
         return m[column];
     }
     constexpr const float* operator[](const size_t column) const {
+        if (column >= 3 || column < 0) {
+            VELOCITY_MATH_ERROR("Tried to access column index out of bounds on Mat3");
+            return m[0];
+        }
+
         return m[column];
     }
     constexpr bool operator==(const Mat3& other) const {
@@ -249,6 +262,15 @@ public:
 
     // Member methods
     [[nodiscard]] constexpr Vector3 column(const size_t index) const {
+        if (index >= 3|| index < 0) {
+            VELOCITY_MATH_ERROR("Tried to access column index out of bounds on Mat3");
+            return {
+                m[0][0],
+                m[0][1],
+                m[0][2]
+            };
+        }
+
         return {
             m[index][0],
             m[index][1],
@@ -256,6 +278,15 @@ public:
         };
     }
     [[nodiscard]] constexpr Vector3 row(const size_t index) const {
+        if (index >= 3|| index < 0) {
+            VELOCITY_MATH_ERROR("Tried to access column index out of bounds on Mat3");
+            return {
+                m[0][0],
+                m[0][1],
+                m[0][2]
+            };
+        }
+
         return {
             m[0][index],
             m[1][index],
