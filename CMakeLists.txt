@@ -37,13 +37,13 @@ option(
 )
 
 option(
-		VELOCITYMATH_BUILD_TESTS
+		VELOCITY_MATH_BUILD_TESTS
 		"Build VelocityMathTests"
 		OFF
 )
 
 option(
-		VELOCITYMATH_BUILD_BENCHMARKS
+		VELOCITY_MATH_BUILD_BENCHMARKS
 		"Build VelocityMathBenchmarks"
 		OFF
 )
@@ -85,7 +85,7 @@ target_include_directories(
 # ----------------------------
 
 
-if(VELOCITYMATH_BUILD_TESTS)
+if(VELOCITY_MATH_BUILD_TESTS)
 
 	add_executable(
 			VelocityMathManualTests
@@ -137,7 +137,7 @@ endif()
 # ----------------------------
 
 
-if(VELOCITYMATH_BUILD_BENCHMARKS)
+if(VELOCITY_MATH_BUILD_BENCHMARKS)
 
 	file(GLOB_RECURSE BENCHMARK_SOURCES
 			CONFIGURE_DEPENDS

@@ -1,4 +1,5 @@
 #include "math/angles.hpp"
+#include "math/matrices/mat4.hpp"
 #include "math/quaternion.hpp"
 
 #include <gtest/gtest.h>
@@ -340,6 +341,23 @@ TEST(QuaternionStaticMethods, FromEulerZYX) {
     expectNear(Quaternion::fromEulerZYX(90 * Angles::degreesToRadians, 0, 0), Quaternion(std::sqrt(2.0f) / 2.0f, 0, 0, std::sqrt(2.0f) / 2.0f));
     expectNear(Quaternion::fromEulerZYX(90 * Angles::degreesToRadians, 90 * Angles::degreesToRadians, 90 * Angles::degreesToRadians), Quaternion(0, std::sqrt(2.0f) / 2.0f, 0, std::sqrt(2.0f) / 2.0f));
     expectNear(Quaternion::fromEulerZYX(90 * Angles::degreesToRadians, 0, 180 * Angles::degreesToRadians), Quaternion(0, std::sqrt(2.0f) / 2.0f, std::sqrt(2.0f) / 2.0f, 0));
+}
+
+TEST(QuaternionStaticMethods, FromMatrix) {
+    Quaternion a = Quaternion(5, 1, 6, 8).normalize();
+    Mat4 rA = Mat4::rotate(a);
+    Mat3 rotA = Mat3(rA[0][0], rA[0][1], rA[0][2], rA[1][0], rA[1][1], rA[1][2], rA[2][0], rA[2][1], rA[2][2]);
+    expectNear(Quaternion::fromMatrix(rotA), a);
+
+    Quaternion b = Quaternion(3, 7, -3, 2).normalize();
+    Mat4 rB = Mat4::rotate(b);
+    Mat3 rotB = Mat3(rB[0][0], rB[0][1], rB[0][2], rB[1][0], rB[1][1], rB[1][2], rB[2][0], rB[2][1], rB[2][2]);
+    expectNear(Quaternion::fromMatrix(rotB), b);
+
+    Quaternion c = Quaternion(0, 0, 0, 1).normalize();
+    Mat4 rC = Mat4::rotate(c);
+    Mat3 rotC = Mat3(rC[0][0], rC[0][1], rC[0][2], rC[1][0], rC[1][1], rC[1][2], rC[2][0], rC[2][1], rC[2][2]);
+    expectNear(Quaternion::fromMatrix(rotC), c);
 }
 
 TEST(QuaternionStaticMethods, FromAxis) {

@@ -6,21 +6,20 @@
 #include "math/vectors/vector3.hpp"
 #include "math/vectors/vector4.hpp"
 
-#include "math/quaternion.hpp"
 #include "math/angles.hpp"
+#include "math/quaternion.hpp"
 
 #include <iostream>
 
 using namespace Velocity::Math;
 
 int main() {
-    Vector2 coolDuck(0, 0);
-    Vector2 secondCoolDuck(0, 0);
+    Quaternion quaternion = Quaternion(0.424264f, -0.565685f, 0.141421f, 0.692820f);
+    Mat4 r = Mat4::rotate(quaternion);
+    Mat3 rotation = Mat3(r[0][0], r[0][1], r[0][2], r[1][0], r[1][1], r[1][2], r[2][0], r[2][1], r[2][2]);
+    Quaternion fromMatrix = Quaternion::fromMatrix(rotation);
 
-    Mat2 abawd(1);
-    Vector2 a = Vector2::right;
-
-
-    std::cout << 1920.0f / 1920<< std::endl;;
+    std::cout << fromMatrix << std::endl;
+    std::cout << (fromMatrix == quaternion) << std::endl;
     return 0;
 }

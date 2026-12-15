@@ -27,6 +27,7 @@
 #include "math/vectors/vector2.hpp"
 #include "math/vectors/vector3.hpp"
 #include "math/vectors/vector4.hpp"
+#include "math/matrices/mat3.hpp"
 
 #include <cmath>
 #include <algorithm>
@@ -423,6 +424,56 @@ struct Quaternion {
         const Vector3 vec = vector * scalar;
 
         return {vec, real};
+    }
+    static constexpr Quaternion fromMatrix(const Mat3& matrix) {
+        const float firstDiagonalPair = matrix[0][0] + matrix[1][1];
+        const float lastDiagonalPair = matrix[1][1] + matrix[2][2];
+        const float firstAndLastDiagonalPair = matrix[0][0] + matrix[2][2];
+        const float diagonal = matrix[0][0] + matrix[1][1] + matrix[2][2];
+
+        const float xy = matrix[0][1] + matrix[1][0];
+        const float xz = matrix[0][2] + matrix[2][0];
+        const float yz = matrix[1][2] + matrix[2][1];
+
+        const float wz = matrix[0][1] - matrix[1][0];
+        const float wy = matrix[0][2] - matrix[2][0];
+        const float wx = matrix[1][2] - matrix[2][1];
+
+        float xComponent;
+        float yComponent;
+        float zComponent;
+        float wComponent = std::sqrt(diagonal / 4.0f + 0.25f);
+
+        if (wComponent < VELOCITY_MATH_EPSILON) {
+            const float xSquare = lastDiagonalPair / -2.0f;
+            const float ySquare = firstAndLastDiagonalPair / -2.0f;
+            const float zSquare = firstDiagonalPair / -2.0f;
+
+            if (xSquare > ySquare && xSquare > zSquare) {
+                xComponent = std::sqrt(xSquare);
+                yComponent = xy / (4.0f * xComponent);
+                zComponent = xz / (4.0f * xComponent);
+            } else if (ySquare > zSquare) {
+                yComponent = std::sqrt(ySquare);
+                xComponent = xy / (4.0f * yComponent);
+                zComponent = yz / (4.0f * yComponent);
+            } else {
+                zComponent = std::sqrt(zSquare);
+                xComponent = xz / (4.0f * zComponent);
+                yComponent = yz / (4.0f * zComponent);
+            }
+        } else {
+            xComponent = wx / wComponent / 4.0f;
+            yComponent = -wy / wComponent / 4.0f;
+            zComponent = wz / wComponent / 4.0f;
+        }
+
+        return {
+            xComponent,
+            yComponent,
+            zComponent,
+            wComponent
+        };
     }
 
     static constexpr Quaternion lerp(const Quaternion& a, const Quaternion& b, const float t) {
