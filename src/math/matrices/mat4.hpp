@@ -34,40 +34,41 @@
 #include <utility>
 
 namespace Velocity::Math {
-struct Mat4 {
-private:
-    float m[4][4]; // Column major [column][row]
+template <typename T>
+struct Mat4T {
+  private:
+    T m[4][4]; // Column major [column][row]
 
-public:
+  public:
     // Constructors
-    constexpr Mat4() : m({ 1, 0, 0, 0 }, { 0, 1, 0, 0 }, { 0, 0, 1, 0 }, { 0, 0, 0, 1 }) {}
-    constexpr Mat4(const float scale) : m({ scale, 0, 0, 0 }, { 0, scale, 0, 0 }, { 0, 0, scale, 0 }, { 0, 0, 0, scale }) {}
-    constexpr Mat4(const float values[16]) : m() {
+    constexpr Mat4T() : m({1, 0, 0, 0}, {0, 1, 0, 0}, {0, 0, 1, 0}, {0, 0, 0, 1}) {}
+    constexpr Mat4T(const T scale) : m({scale, 0, 0, 0}, {0, scale, 0, 0}, {0, 0, scale, 0}, {0, 0, 0, scale}) {}
+    constexpr Mat4T(const T values[16]) : m() {
         for (size_t col = 0; col < 4; col++) {
             for (size_t row = 0; row < 4; row++) {
                 m[col][row] = values[col * 4 + row];
             }
         }
     }
-    constexpr Mat4(const Vector4& column0, const Vector4& column1, const Vector4& column2, const Vector4& column3) : m(
-        { column0.x, column0.y, column0.z, column0.w },
-        { column1.x, column1.y, column1.z, column1.w },
-        { column2.x, column2.y, column2.z, column2.w },
-        { column3.x, column3.y, column3.z, column3.w }
+    constexpr Mat4T(const Vector4& column0, const Vector4& column1, const Vector4& column2, const Vector4& column3) : m(
+        {column0.x, column0.y, column0.z, column0.w},
+        {column1.x, column1.y, column1.z, column1.w},
+        {column2.x, column2.y, column2.z, column2.w},
+        {column3.x, column3.y, column3.z, column3.w}
     ) {}
-    constexpr Mat4(
-        const float c0r0, const float c0r1, const float c0r2, const float c0r3,
-        const float c1r0, const float c1r1, const float c1r2, const float c1r3,
-        const float c2r0, const float c2r1, const float c2r2, const float c2r3,
-        const float c3r0, const float c3r1, const float c3r2, const float c3r3
-    ) : m({ c0r0, c0r1, c0r2, c0r3 }, { c1r0, c1r1, c1r2, c1r3 }, { c2r0, c2r1, c2r2, c2r3 }, { c3r0, c3r1, c3r2, c3r3 }) {}
+    constexpr Mat4T(
+        const T c0r0, const T c0r1, const T c0r2, const T c0r3,
+        const T c1r0, const T c1r1, const T c1r2, const T c1r3,
+        const T c2r0, const T c2r1, const T c2r2, const T c2r3,
+        const T c3r0, const T c3r1, const T c3r2, const T c3r3
+    ) : m({c0r0, c0r1, c0r2, c0r3}, {c1r0, c1r1, c1r2, c1r3}, {c2r0, c2r1, c2r2, c2r3}, {c3r0, c3r1, c3r2, c3r3}) {}
 
     // Static constants
-    static const Mat4 zero;
-    static const Mat4 identity;
+    static const Mat4T zero;
+    static const Mat4T identity;
 
     // Compound matrix assignment
-    constexpr Mat4& operator+=(const Mat4& other) {
+    constexpr Mat4T& operator+=(const Mat4T& other) {
         for (int col = 0; col < 4; col++) {
             for (int row = 0; row < 4; row++) {
                 m[col][row] += other[col][row];
@@ -76,7 +77,7 @@ public:
 
         return *this;
     }
-    constexpr Mat4& operator-=(const Mat4& other) {
+    constexpr Mat4T& operator-=(const Mat4T& other) {
         for (int col = 0; col < 4; col++) {
             for (int row = 0; row < 4; row++) {
                 m[col][row] -= other[col][row];
@@ -85,8 +86,8 @@ public:
 
         return *this;
     }
-    constexpr Mat4& operator*=(const Mat4& other) {
-        Mat4 result = zero;
+    constexpr Mat4T& operator*=(const Mat4T& other) {
+        Mat4T result = zero;
         for (int col = 0; col < 4; col++) {
             for (int row = 0; row < 4; row++) {
                 for (int k = 0; k < 4; k++) {
@@ -100,8 +101,8 @@ public:
     }
 
     // Arithmetic matrix operators
-    constexpr Mat4 operator+(const Mat4& other) const {
-        Mat4 result = zero;
+    constexpr Mat4T operator+(const Mat4T& other) const {
+        Mat4T result = zero;
         for (int col = 0; col < 4; col++) {
             for (int row = 0; row < 4; row++) {
                 result[col][row] = m[col][row] + other[col][row];
@@ -110,8 +111,8 @@ public:
 
         return result;
     }
-    constexpr Mat4 operator-(const Mat4& other) const {
-        Mat4 result = zero;
+    constexpr Mat4T operator-(const Mat4T& other) const {
+        Mat4T result = zero;
         for (int col = 0; col < 4; col++) {
             for (int row = 0; row < 4; row++) {
                 result[col][row] = m[col][row] - other[col][row];
@@ -120,8 +121,8 @@ public:
 
         return result;
     }
-    constexpr Mat4 operator*(const Mat4& other) const {
-        Mat4 result = zero;
+    constexpr Mat4T operator*(const Mat4T& other) const {
+        Mat4T result = zero;
         for (int col = 0; col < 4; col++) {
             for (int row = 0; row < 4; row++) {
                 for (int k = 0; k < 4; k++) {
@@ -134,7 +135,7 @@ public:
     }
 
     // Compound scalar assignment
-    constexpr Mat4& operator+=(const float scalar) {
+    constexpr Mat4T& operator+=(const float scalar) {
         for (int col = 0; col < 4; col++) {
             for (int row = 0; row < 4; row++) {
                 m[col][row] += scalar;
@@ -143,7 +144,7 @@ public:
 
         return *this;
     }
-    constexpr Mat4& operator-=(const float scalar) {
+    constexpr Mat4T& operator-=(const float scalar) {
         for (int col = 0; col < 4; col++) {
             for (int row = 0; row < 4; row++) {
                 m[col][row] -= scalar;
@@ -152,7 +153,7 @@ public:
 
         return *this;
     }
-    constexpr Mat4& operator*=(const float scalar) {
+    constexpr Mat4T& operator*=(const float scalar) {
         for (int col = 0; col < 4; col++) {
             for (int row = 0; row < 4; row++) {
                 m[col][row] *= scalar;
@@ -161,7 +162,7 @@ public:
 
         return *this;
     }
-    constexpr Mat4& operator/=(const float scalar) {
+    constexpr Mat4T& operator/=(const float scalar) {
         if (std::abs(scalar) < VELOCITY_MATH_EPSILON) {
             VELOCITY_MATH_ERROR("Tried to divide Mat4 by zero");
             return *this;
@@ -177,8 +178,8 @@ public:
     }
 
     // Arithmetic scalar operators
-    constexpr Mat4 operator+(const float scalar) const {
-        Mat4 result = zero;
+    constexpr Mat4T operator+(const float scalar) const {
+        Mat4T result = zero;
         for (int col = 0; col < 4; col++) {
             for (int row = 0; row < 4; row++) {
                 result[col][row] = m[col][row] + scalar;
@@ -187,8 +188,8 @@ public:
 
         return result;
     }
-    constexpr Mat4 operator-(const float scalar) const {
-        Mat4 result = zero;
+    constexpr Mat4T operator-(const float scalar) const {
+        Mat4T result = zero;
         for (int col = 0; col < 4; col++) {
             for (int row = 0; row < 4; row++) {
                 result[col][row] = m[col][row] - scalar;
@@ -197,8 +198,8 @@ public:
 
         return result;
     }
-    constexpr Mat4 operator*(const float scalar) const {
-        Mat4 mat = zero;
+    constexpr Mat4T operator*(const float scalar) const {
+        Mat4T mat = zero;
         for (int col = 0; col < 4; col++) {
             for (int row = 0; row < 4; row++) {
                 mat[col][row] = m[col][row] * scalar;
@@ -207,13 +208,13 @@ public:
 
         return mat;
     }
-    constexpr Mat4 operator/(const float scalar) const {
+    constexpr Mat4T operator/(const float scalar) const {
         if (std::abs(scalar) < VELOCITY_MATH_EPSILON) {
             VELOCITY_MATH_ERROR("Tried to divide Mat4 by zero");
             return *this;
         }
 
-        Mat4 result = zero;
+        Mat4T result = zero;
         for (int col = 0; col < 4; col++) {
             for (int row = 0; row < 4; row++) {
                 result[col][row] = m[col][row] / scalar;
@@ -224,7 +225,7 @@ public:
     }
 
     // Miscellaneous operators
-    friend Vector4 operator*(const Mat4& mat, const Vector4& vector) {
+    friend Vector4 operator*(const Mat4T& mat, const Vector4& vector) {
         Vector4 result = Vector4::zero;
         for (int row = 0; row < 4; row++) {
             for (int col = 0; col < 4; col++) {
@@ -234,10 +235,10 @@ public:
 
         return result;
     }
-    friend Mat4 operator*(const float scalar, const Mat4& mat) {
+    friend Mat4T operator*(const float scalar, const Mat4T& mat) {
         return mat * scalar;
     }
-    constexpr Mat4 operator-() const {
+    constexpr Mat4T operator-() const {
         return *this * -1.0f;
     }
     constexpr float* operator[](const size_t column) {
@@ -256,8 +257,8 @@ public:
 
         return m[column];
     }
-    constexpr bool operator==(const Mat4& other) const {
-        Mat4 diff = abs(*this - other);
+    constexpr bool operator==(const Mat4T& other) const {
+        Mat4T diff = abs(*this - other);
         for (int col = 0; col < 4; col++) {
             for (int row = 0; row < 4; row++) {
                 if (diff[col][row] > VELOCITY_MATH_EPSILON)
@@ -267,10 +268,10 @@ public:
 
         return true;
     }
-    constexpr bool operator!=(const Mat4& other) const {
+    constexpr bool operator!=(const Mat4T& other) const {
         return !(*this == other);
     }
-    friend std::ostream& operator<<(std::ostream& os, const Mat4& mat) {
+    friend std::ostream& operator<<(std::ostream& os, const Mat4T& mat) {
         for (int row = 0; row < 4; row++) {
             os << '[';
             for (int col = 0; col < 4; col++) {
@@ -288,7 +289,7 @@ public:
 
     // Member methods
     [[nodiscard]] constexpr Vector4 column(const size_t index) const {
-        if (index >= 4|| index < 0) {
+        if (index >= 4 || index < 0) {
             VELOCITY_MATH_ERROR("Tried to access column index out of bounds on Mat4");
             return {
                 m[0][0],
@@ -306,7 +307,7 @@ public:
         };
     }
     [[nodiscard]] constexpr Vector4 row(const size_t index) const {
-        if (index >= 4|| index < 0) {
+        if (index >= 4 || index < 0) {
             VELOCITY_MATH_ERROR("Tried to access column index out of bounds on Mat4");
             return {
                 m[0][0],
@@ -329,7 +330,7 @@ public:
                m[2][0] * determinant3x3(m[0][1], m[0][2], m[0][3], m[1][1], m[1][2], m[1][3], m[3][1], m[3][2], m[3][3]) -
                m[3][0] * determinant3x3(m[0][1], m[0][2], m[0][3], m[1][1], m[1][2], m[1][3], m[2][1], m[2][2], m[2][3]);
     }
-    constexpr Mat4& transpose() {
+    constexpr Mat4T& transpose() {
         std::swap(m[0][1], m[1][0]);
         std::swap(m[0][2], m[2][0]);
         std::swap(m[0][3], m[3][0]);
@@ -338,7 +339,7 @@ public:
         std::swap(m[2][3], m[3][2]);
         return *this;
     }
-    [[nodiscard]] constexpr Mat4 transposed() const {
+    [[nodiscard]] constexpr Mat4T transposed() const {
         return {
             m[0][0],
             m[1][0],
@@ -361,11 +362,11 @@ public:
             m[3][3],
         };
     }
-    constexpr Mat4& invert() {
+    constexpr Mat4T& invert() {
         *this = inverse();
         return *this;
     }
-    [[nodiscard]] constexpr Mat4 inverse() const {
+    [[nodiscard]] constexpr Mat4T inverse() const {
         const float det = determinant();
         if (std::abs(det) < VELOCITY_MATH_EPSILON) {
             VELOCITY_MATH_ERROR("Tried to get inverse of a matrix where the determinant is zero");
@@ -373,7 +374,7 @@ public:
         }
 
         const float invDet = 1 / det;
-        Mat4 result{
+        Mat4T result{
             determinant3x3(m[1][1], m[1][2], m[1][3], m[2][1], m[2][2], m[2][3], m[3][1], m[3][2], m[3][3]) * invDet,
             -determinant3x3(m[1][0], m[1][2], m[1][3], m[2][0], m[2][2], m[2][3], m[3][0], m[3][2], m[3][3]) * invDet,
             determinant3x3(m[1][0], m[1][1], m[1][3], m[2][0], m[2][1], m[2][3], m[3][0], m[3][1], m[3][3]) * invDet,
@@ -406,8 +407,8 @@ public:
     }
 
     // Static methods
-    static constexpr Mat4 abs(const Mat4& mat) {
-        Mat4 result = zero;
+    static constexpr Mat4T abs(const Mat4T& mat) {
+        Mat4T result = zero;
         for (int col = 0; col < 4; col++) {
             for (int row = 0; row < 4; row++) {
                 result[col][row] = std::abs(mat[col][row]);
@@ -416,8 +417,8 @@ public:
 
         return result;
     }
-    static constexpr Mat4 clamp(const Mat4& mat, const Mat4& min, const Mat4& max) {
-        Mat4 result = zero;
+    static constexpr Mat4T clamp(const Mat4T& mat, const Mat4T& min, const Mat4T& max) {
+        Mat4T result = zero;
         for (int col = 0; col < 4; col++) {
             for (int row = 0; row < 4; row++) {
                 result[col][row] = std::clamp(mat[col][row], min[col][row], max[col][row]);
@@ -426,8 +427,8 @@ public:
 
         return result;
     }
-    static constexpr Mat4 min(const Mat4& a, const Mat4& b) {
-        Mat4 result = zero;
+    static constexpr Mat4T min(const Mat4T& a, const Mat4T& b) {
+        Mat4T result = zero;
         for (int col = 0; col < 4; col++) {
             for (int row = 0; row < 4; row++) {
                 result[col][row] = std::min(a[col][row], b[col][row]);
@@ -436,8 +437,8 @@ public:
 
         return result;
     }
-    static constexpr Mat4 max(const Mat4& a, const Mat4& b) {
-        Mat4 result = zero;
+    static constexpr Mat4T max(const Mat4T& a, const Mat4T& b) {
+        Mat4T result = zero;
         for (int col = 0; col < 4; col++) {
             for (int row = 0; row < 4; row++) {
                 result[col][row] = std::max(a[col][row], b[col][row]);
@@ -447,39 +448,39 @@ public:
         return result;
     }
 
-    static constexpr Mat4 scale(const float x, const float y, const float z) {
-        Mat4 m = identity;
+    static constexpr Mat4T scale(const float x, const float y, const float z) {
+        Mat4T m = identity;
         m[0][0] = x;
         m[1][1] = y;
         m[2][2] = z;
 
         return m;
     }
-    static constexpr Mat4 scale(const Vector3& scale) {
-        Mat4 m = identity;
+    static constexpr Mat4T scale(const Vector3& scale) {
+        Mat4T m = identity;
         m[0][0] = scale.x;
         m[1][1] = scale.y;
         m[2][2] = scale.z;
 
         return m;
     }
-    static constexpr Mat4 translate(const float x, const float y, const float z) {
-        Mat4 m = identity;
+    static constexpr Mat4T translate(const float x, const float y, const float z) {
+        Mat4T m = identity;
         m[3][0] = x;
         m[3][1] = y;
         m[3][2] = z;
 
         return m;
     }
-    static constexpr Mat4 translate(const Vector3& position) {
-        Mat4 m = identity;
+    static constexpr Mat4T translate(const Vector3& position) {
+        Mat4T m = identity;
         m[3][0] = position.x;
         m[3][1] = position.y;
         m[3][2] = position.z;
 
         return m;
     }
-    static constexpr Mat4 rotate(const Quaternion& rotation) {
+    static constexpr Mat4T rotate(const Quaternion& rotation) {
         const Vector3 right = rotation * Vector3::right;
         const Vector3 up = rotation * Vector3::up;
         const Vector3 forward = rotation * Vector3::forward;
@@ -494,7 +495,7 @@ public:
 
     // Right-handed -z forward perspective
     // FOV must be below 180° and above 0°
-    static constexpr Mat4 perspective(const float FOV, const float aspectRatio, const float zNear, const float zFar) {
+    static constexpr Mat4T perspective(const float FOV, const float aspectRatio, const float zNear, const float zFar) {
         if (std::abs(aspectRatio) < VELOCITY_MATH_EPSILON) {
             VELOCITY_MATH_ERROR("Tried to make projection matrix with zero aspect ratio");
             return identity;
@@ -505,7 +506,7 @@ public:
             return identity;
         }
 
-        Mat4 m = zero;
+        Mat4T m = zero;
         const float t = zNear * std::tan(FOV / 2);
         const float r = aspectRatio * t;
 
@@ -519,7 +520,7 @@ public:
     }
     // Right-handed -z forward infinite far perspective
     // FOV must be below 180° and above 0°
-    static constexpr Mat4 perspective(const float FOV, const float aspectRatio, const float zNear) {
+    static constexpr Mat4T perspective(const float FOV, const float aspectRatio, const float zNear) {
         if (std::abs(aspectRatio) < VELOCITY_MATH_EPSILON) {
             VELOCITY_MATH_ERROR("Tried to make projection matrix with zero aspect ratio");
             return identity;
@@ -530,7 +531,7 @@ public:
             return identity;
         }
 
-        Mat4 m = zero;
+        Mat4T m = zero;
         const float t = zNear * std::tan(FOV / 2);
         const float r = aspectRatio * t;
 
@@ -543,13 +544,13 @@ public:
         return m;
     }
     // Right-handed -z forward
-    static constexpr Mat4 orthographic(const float left, const float right, const float bottom, const float top, const float zNear, const float zFar) {
+    static constexpr Mat4T orthographic(const float left, const float right, const float bottom, const float top, const float zNear, const float zFar) {
         if (std::abs(right - left) < VELOCITY_MATH_EPSILON || std::abs(top - bottom) < VELOCITY_MATH_EPSILON || std::abs(zFar - zNear) < VELOCITY_MATH_EPSILON) {
             VELOCITY_MATH_ERROR("Tried to make orthographic projection matrix with zero denominator");
             return identity;
         }
 
-        Mat4 m = zero;
+        Mat4T m = zero;
 
         m[0][0] = 2 / (right - left);
         m[1][1] = 2 / (top - bottom);
@@ -562,7 +563,7 @@ public:
         return m;
     }
     // Right-handed -z forward
-    static constexpr Mat4 lookAt(const Vector3& eye, const Vector3& target, const Vector3& worldUp) {
+    static constexpr Mat4T lookAt(const Vector3& eye, const Vector3& target, const Vector3& worldUp) {
         if (Vector3::distanceSquared(eye, target) < VELOCITY_MATH_EPSILON) {
             VELOCITY_MATH_ERROR("The distance between eye and target has to be larger than zero");
             return identity;
@@ -585,7 +586,7 @@ public:
         };
     }
 
-private:
+  private:
     // Private utility methods
     static constexpr float determinant3x3(const float c0r0, const float c0r1, const float c0r2, const float c1r0, const float c1r1, const float c1r2, const float c2r0, const float c2r1, const float c2r2) {
         return c0r0 * (c1r1 * c2r2 - c2r1 * c1r2) -
@@ -594,6 +595,13 @@ private:
     }
 };
 
-constexpr Mat4 Mat4::zero = Mat4(0.0f);
-constexpr Mat4 Mat4::identity = Mat4(1.0f);
+using Mat4 = Mat4T<float>;
+using Mat4d = Mat4T<double>;
+using Mat4i = Mat4T<int>;
+using Mat4u = Mat4T<unsigned int>;
+
+template <typename T>
+constexpr Mat4T<T> Mat4T<T>::zero = Mat4T(0.0f);
+template <typename T>
+constexpr Mat4T<T> Mat4T<T>::identity = Mat4T(1.0f);
 }

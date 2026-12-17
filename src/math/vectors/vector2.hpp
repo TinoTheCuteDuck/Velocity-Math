@@ -30,42 +30,43 @@
 #include <ostream>
 
 namespace Velocity::Math {
-struct Vector2 {
+template <typename T>
+struct Vector2T {
     // Members
-    union { float x, r, s; };
-    union { float y, g, t; };
+    union { T x, r, s; };
+    union { T y, g, t; };
 
     VELOCITY_MATH_SWIZZLE_VECTOR2
 
     // Constructors
-    constexpr Vector2() : x(0.0f), y(0.0f) {}
-    constexpr Vector2(const float xy) : x(xy), y(xy) {}
-    constexpr Vector2(const float x, const float y) : x(x), y(y) {}
-    constexpr Vector2(const float values[2]) : x(values[0]), y(values[1]) {}
+    constexpr Vector2T() : x(0.0f), y(0.0f) {}
+    constexpr Vector2T(const T xy) : x(xy), y(xy) {}
+    constexpr Vector2T(const T x, const T y) : x(x), y(y) {}
+    constexpr Vector2T(const T values[2]) : x(values[0]), y(values[1]) {}
 
     // Static constants
-    static const Vector2 zero;
-    static const Vector2 one;
-    static const Vector2 right;
-    static const Vector2 up;
+    static const Vector2T zero;
+    static const Vector2T one;
+    static const Vector2T right;
+    static const Vector2T up;
 
     // Compound vector assignment
-    constexpr Vector2& operator+=(const Vector2& other) {
+    constexpr Vector2T& operator+=(const Vector2T& other) {
         x += other.x;
         y += other.y;
         return *this;
     }
-    constexpr Vector2& operator-=(const Vector2& other) {
+    constexpr Vector2T& operator-=(const Vector2T& other) {
         x -= other.x;
         y -= other.y;
         return *this;
     }
-    constexpr Vector2& operator*=(const Vector2& other) {
+    constexpr Vector2T& operator*=(const Vector2T& other) {
         x *= other.x;
         y *= other.y;
         return *this;
     }
-    constexpr Vector2& operator/=(const Vector2& other) {
+    constexpr Vector2T& operator/=(const Vector2T& other) {
         if (std::abs(other.x) < VELOCITY_MATH_EPSILON || std::abs(other.y) < VELOCITY_MATH_EPSILON) {
             VELOCITY_MATH_ERROR("Tried to divide Vector2 by zero");
             return *this;
@@ -77,25 +78,25 @@ struct Vector2 {
     }
 
     // Arithmetic vector operators
-    constexpr Vector2 operator+(const Vector2& other) const {
+    constexpr Vector2T operator+(const Vector2T& other) const {
         return {
             x + other.x,
             y + other.y
         };
     }
-    constexpr Vector2 operator-(const Vector2& other) const {
+    constexpr Vector2T operator-(const Vector2T& other) const {
         return {
             x - other.x,
             y - other.y
         };
     }
-    constexpr Vector2 operator*(const Vector2& other) const {
+    constexpr Vector2T operator*(const Vector2T& other) const {
         return {
             x * other.x,
             y * other.y
         };
     }
-    constexpr Vector2 operator/(const Vector2& other) const {
+    constexpr Vector2T operator/(const Vector2T& other) const {
         if (std::abs(other.x) < VELOCITY_MATH_EPSILON || std::abs(other.y) < VELOCITY_MATH_EPSILON) {
             VELOCITY_MATH_ERROR("Tried to divide Vector2 by zero");
             return *this;
@@ -108,22 +109,22 @@ struct Vector2 {
     }
 
     // Compound scalar assignment
-    constexpr Vector2& operator+=(const float scalar) {
+    constexpr Vector2T& operator+=(const float scalar) {
         x += scalar;
         y += scalar;
         return *this;
     }
-    constexpr Vector2& operator-=(const float scalar) {
+    constexpr Vector2T& operator-=(const float scalar) {
         x -= scalar;
         y -= scalar;
         return *this;
     }
-    constexpr Vector2& operator*=(const float scalar) {
+    constexpr Vector2T& operator*=(const float scalar) {
         x *= scalar;
         y *= scalar;
         return *this;
     }
-    constexpr Vector2& operator/=(const float scalar) {
+    constexpr Vector2T& operator/=(const float scalar) {
         if (std::abs(scalar) < VELOCITY_MATH_EPSILON) {
             VELOCITY_MATH_ERROR("Tried to divide Vector2 by zero");
             return *this;
@@ -135,25 +136,25 @@ struct Vector2 {
     }
 
     // Arithmetic scalar operators
-    constexpr Vector2 operator+(const float scalar) const {
+    constexpr Vector2T operator+(const float scalar) const {
         return {
             x + scalar,
             y + scalar
         };
     }
-    constexpr Vector2 operator-(const float scalar) const {
+    constexpr Vector2T operator-(const float scalar) const {
         return {
             x - scalar,
             y - scalar
         };
     }
-    constexpr Vector2 operator*(const float scalar) const {
+    constexpr Vector2T operator*(const float scalar) const {
         return {
             x * scalar,
             y * scalar
         };
     }
-    constexpr Vector2 operator/(const float scalar) const {
+    constexpr Vector2T operator/(const float scalar) const {
         if (std::abs(scalar) < VELOCITY_MATH_EPSILON) {
             VELOCITY_MATH_ERROR("Tried to divide Vector2 by zero");
             return *this;
@@ -166,32 +167,32 @@ struct Vector2 {
     }
 
     // Increment operators
-    constexpr Vector2& operator++() {
+    constexpr Vector2T& operator++() {
         ++x;
         ++y;
         return *this;
     }
-    constexpr Vector2& operator--() {
+    constexpr Vector2T& operator--() {
         --x;
         --y;
         return *this;
     }
-    constexpr Vector2 operator++(int) {
-        const Vector2 old = *this;
+    constexpr Vector2T operator++(int) {
+        const Vector2T old = *this;
         ++*this;
         return old;
     }
-    constexpr Vector2 operator--(int) {
-        const Vector2 old = *this;
+    constexpr Vector2T operator--(int) {
+        const Vector2T old = *this;
         --*this;
         return old;
     }
 
     // Miscellaneous operators
-    friend constexpr Vector2 operator*(const float scalar, const Vector2& vector) {
+    friend constexpr Vector2T operator*(const float scalar, const Vector2T& vector) {
         return vector * scalar;
     }
-    constexpr Vector2 operator-() const {
+    constexpr Vector2T operator-() const {
         return {
             -x,
             -y
@@ -225,14 +226,14 @@ struct Vector2 {
             return x;
         }
     }
-    constexpr bool operator==(const Vector2& other) const {
+    constexpr bool operator==(const Vector2T& other) const {
         return std::abs(x - other.x) < VELOCITY_MATH_EPSILON &&
                std::abs(y - other.y) < VELOCITY_MATH_EPSILON;
     }
-    constexpr bool operator!=(const Vector2& other) const {
+    constexpr bool operator!=(const Vector2T& other) const {
         return !(*this == other);
     }
-    friend std::ostream& operator<<(std::ostream& os, const Vector2& vector) {
+    friend std::ostream& operator<<(std::ostream& os, const Vector2T& vector) {
         os << "(" << (std::abs(vector.x) > VELOCITY_MATH_EPSILON ? vector.x : 0.0f) << ", "
            << (std::abs(vector.y) > VELOCITY_MATH_EPSILON ? vector.y : 0.0f)
            << ")";
@@ -240,7 +241,7 @@ struct Vector2 {
     }
 
     // Member methods
-    constexpr Vector2& normalize() {
+    constexpr Vector2T& normalize() {
         const float len = length();
         if (std::abs(len) < VELOCITY_MATH_EPSILON) {
             VELOCITY_MATH_ERROR("Tried to normalize Vector2 with length zero");
@@ -251,7 +252,7 @@ struct Vector2 {
         y /= len;
         return *this;
     }
-    [[nodiscard]] constexpr Vector2 normalized() const {
+    [[nodiscard]] constexpr Vector2T normalized() const {
         const float len = length();
         if (std::abs(len) < VELOCITY_MATH_EPSILON) {
             VELOCITY_MATH_ERROR("Tried to normalize Vector2 with length zero");
@@ -263,7 +264,7 @@ struct Vector2 {
             y / len
         };
     }
-    [[nodiscard]] constexpr Vector2 reciprocal() const {
+    [[nodiscard]] constexpr Vector2T reciprocal() const {
         return {
             std::abs(x) > VELOCITY_MATH_EPSILON ? 1.0f / x : 0.0f,
             std::abs(y) > VELOCITY_MATH_EPSILON ? 1.0f / y : 0.0f
@@ -277,77 +278,86 @@ struct Vector2 {
     }
 
     // Static methods
-    static constexpr float distance(const Vector2& a, const Vector2& b) {
+    static constexpr float distance(const Vector2T& a, const Vector2T& b) {
         return (a - b).length();
     }
-    static constexpr float distanceSquared(const Vector2& a, const Vector2& b) {
+    static constexpr float distanceSquared(const Vector2T& a, const Vector2T& b) {
         return (a - b).lengthSquared();
     }
-    static constexpr float angle(const Vector2& a, const Vector2& b) {
+    static constexpr float angle(const Vector2T& a, const Vector2T& b) {
         return std::acos(std::clamp(dot(a.normalized(), b.normalized()), -1.0f, 1.0f));
     }
 
-    static constexpr float dot(const Vector2& a, const Vector2& b) {
+    static constexpr float dot(const Vector2T& a, const Vector2T& b) {
         return a.x * b.x + a.y * b.y;
     }
-    static constexpr Vector2 reflect(const Vector2& incident, const Vector2& normal) {
+    static constexpr Vector2T reflect(const Vector2T& incident, const Vector2T& normal) {
         // normal vector must be normalized
         if (normal.lengthSquared() < VELOCITY_MATH_EPSILON) {
             VELOCITY_MATH_ERROR("Attempted to reflect Vector2 with length zero normal");
             return incident;
         }
 
-        const Vector2 projected = dot(incident, normal) * normal;
-        const Vector2 tangential = incident - projected;
-        const Vector2 reflected = tangential - projected;
+        const Vector2T projected = dot(incident, normal) * normal;
+        const Vector2T tangential = incident - projected;
+        const Vector2T reflected = tangential - projected;
         return reflected;
     }
-    static constexpr Vector2 refract(const Vector2& incident, const Vector2& normal, const float eta) {
+    static constexpr Vector2T refract(const Vector2T& incident, const Vector2T& normal, const float eta) {
         // normal and incident vector must be normalized
         if (incident.lengthSquared() < VELOCITY_MATH_EPSILON || normal.lengthSquared() < VELOCITY_MATH_EPSILON) {
-            VELOCITY_MATH_ERROR("Attempted to refract Vector4 with length zero incident or normal");
+            VELOCITY_MATH_ERROR("Attempted to refract Vector2 with length zero incident or normal");
             return incident;
         }
 
-        const Vector2 incidentPerpendicular = dot(incident, normal) * normal;
-        const Vector2 incidentParallel = incident - incidentPerpendicular;
-        const Vector2 refractedParallel = incidentParallel * eta;
+        const Vector2T incidentPerpendicular = dot(incident, normal) * normal;
+        const Vector2T incidentParallel = incident - incidentPerpendicular;
+        const Vector2T refractedParallel = incidentParallel * eta;
 
         if (refractedParallel.lengthSquared() > 1) {
             return zero;
         }
 
-        const Vector2 refractedPerpendicular = std::sqrt(std::max(0.0f, 1.0f - refractedParallel.lengthSquared())) * -normal;
-        const Vector2 refracted = refractedParallel + refractedPerpendicular;
+        const Vector2T refractedPerpendicular = std::sqrt(std::max(0.0f, 1.0f - refractedParallel.lengthSquared())) * -normal;
+        const Vector2T refracted = refractedParallel + refractedPerpendicular;
         return refracted;
     }
 
-    static constexpr Vector2 min(const Vector2& a, const Vector2& b) {
+    static constexpr Vector2T min(const Vector2T& a, const Vector2T& b) {
         return {std::min(a.x, b.x), std::min(a.y, b.y)};
     }
-    static constexpr Vector2 max(const Vector2& a, const Vector2& b) {
+    static constexpr Vector2T max(const Vector2T& a, const Vector2T& b) {
         return {std::max(a.x, b.x), std::max(a.y, b.y)};
     }
-    static constexpr Vector2 abs(const Vector2& vector) {
+    static constexpr Vector2T abs(const Vector2T& vector) {
         return {
             std::abs(vector.x),
             std::abs(vector.y)
         };
     }
-    static constexpr Vector2 clamp(const Vector2& vector, const Vector2& min, const Vector2& max) {
+    static constexpr Vector2T clamp(const Vector2T& vector, const Vector2T& min, const Vector2T& max) {
         return {
             std::clamp(vector.x, min.x, max.x),
             std::clamp(vector.y, min.y, max.y)
         };
     }
 
-    static constexpr Vector2 lerp(const Vector2& a, const Vector2& b, const float t) {
+    static constexpr Vector2T lerp(const Vector2T& a, const Vector2T& b, const float t) {
         return a + t * (b - a);
     }
 };
 
-constexpr Vector2 Vector2::zero = Vector2(0.0f);
-constexpr Vector2 Vector2::one = Vector2(1.0f);
-constexpr Vector2 Vector2::right = Vector2(1.0f, 0.0f);
-constexpr Vector2 Vector2::up = Vector2(0.0f, 1.0f);
+using Vector2 = Vector2T<float>;
+using Vector2d = Vector2T<double>;
+using Vector2i = Vector2T<int>;
+using Vector2u = Vector2T<unsigned int>;
+
+template <typename T>
+constexpr Vector2T<T> Vector2T<T>::zero = Vector2(0.0f);
+template <typename T>
+constexpr Vector2T<T> Vector2T<T>::one = Vector2(1.0f);
+template <typename T>
+constexpr Vector2T<T> Vector2T<T>::right = Vector2(1.0f, 0.0f);
+template <typename T>
+constexpr Vector2T<T> Vector2T<T>::up = Vector2(0.0f, 1.0f);
 }

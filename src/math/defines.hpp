@@ -32,18 +32,18 @@
 #endif
 
 #define VELOCITY_MATH_SWIZZLE_VECTOR2_ENTRY(A, B) \
-    constexpr Vector2 A ## B() const { \
-        return Vector2{this->A, this->B}; \
+    constexpr Vector2T<T> A ## B() const { \
+        return Vector2T<T>{this->A, this->B}; \
     }
 
 #define VELOCITY_MATH_SWIZZLE_VECTOR3_ENTRY(A, B, C) \
-    constexpr Vector3 A ## B ## C() const { \
-        return Vector3{this->A, this->B, this->C}; \
+    constexpr Vector3T<T> A ## B ## C() const { \
+        return Vector3T<T>{this->A, this->B, this->C}; \
     }
 
 #define VELOCITY_MATH_SWIZZLE_VECTOR4_ENTRY(A, B, C, D) \
-    constexpr Vector4 A ## B ## C ## D() const { \
-        return Vector4{this->A, this->B, this->C, this->D}; \
+    constexpr Vector4T<T> A ## B ## C ## D() const { \
+        return Vector4T<T>{this->A, this->B, this->C, this->D}; \
     }
 
 #define VELOCITY_MATH_GEN_VECTOR2_FROM_VECTOR2(A, B) \

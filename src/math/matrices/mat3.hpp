@@ -29,41 +29,43 @@
 #include <cmath>
 #include <cstddef>
 #include <ostream>
+#include <type_traits>
 #include <utility>
 
 namespace Velocity::Math {
-struct Mat3 {
-private:
-    float m[3][3]; // Column major [column][row]
+template <typename T>
+struct Mat3T {
+  private:
+    T m[3][3]; // Column major [column][row]
 
-public:
+  public:
     // Constructors
-    constexpr Mat3() : m({1, 0, 0}, {0, 1, 0}, {0, 0, 1}) {}
-    constexpr Mat3(const float scale) : m({scale, 0, 0}, {0, scale, 0}, {0, 0, scale}) {}
-    constexpr Mat3(const float values[9]) : m() {
+    constexpr Mat3T() : m({1, 0, 0}, {0, 1, 0}, {0, 0, 1}) {}
+    constexpr Mat3T(const T scale) : m({scale, 0, 0}, {0, scale, 0}, {0, 0, scale}) {}
+    constexpr Mat3T(const T values[9]) : m() {
         for (size_t col = 0; col < 3; col++) {
             for (size_t row = 0; row < 3; row++) {
                 m[col][row] = values[col * 3 + row];
             }
         }
     }
-    constexpr Mat3(const Vector3& column0, const Vector3& column1, const Vector3& column2) : m(
+    constexpr Mat3T(const Vector3& column0, const Vector3& column1, const Vector3& column2) : m(
         {column0.x, column0.y, column0.z},
         {column1.x, column1.y, column1.z},
         {column2.x, column2.y, column2.z}
     ) {}
-    constexpr Mat3(
-        const float c0r0, const float c0r1, const float c0r2,
-        const float c1r0, const float c1r1, const float c1r2,
-        const float c2r0, const float c2r1, const float c2r2
+    constexpr Mat3T(
+        const T c0r0, const T c0r1, const T c0r2,
+        const T c1r0, const T c1r1, const T c1r2,
+        const T c2r0, const T c2r1, const T c2r2
     ) : m({c0r0, c0r1, c0r2}, {c1r0, c1r1, c1r2}, {c2r0, c2r1, c2r2}) {}
 
     // Static constants
-    static const Mat3 zero;
-    static const Mat3 identity;
+    static const Mat3T zero;
+    static const Mat3T identity;
 
     // Compound matrix assignment
-    constexpr Mat3& operator+=(const Mat3& other) {
+    constexpr Mat3T& operator+=(const Mat3T& other) {
         for (int col = 0; col < 3; col++) {
             for (int row = 0; row < 3; row++) {
                 m[col][row] += other[col][row];
@@ -72,7 +74,7 @@ public:
 
         return *this;
     }
-    constexpr Mat3& operator-=(const Mat3& other) {
+    constexpr Mat3T& operator-=(const Mat3T& other) {
         for (int col = 0; col < 3; col++) {
             for (int row = 0; row < 3; row++) {
                 m[col][row] -= other[col][row];
@@ -81,8 +83,8 @@ public:
 
         return *this;
     }
-    constexpr Mat3& operator*=(const Mat3& other) {
-        Mat3 result = zero;
+    constexpr Mat3T& operator*=(const Mat3T& other) {
+        Mat3T result = zero;
         for (int col = 0; col < 3; col++) {
             for (int row = 0; row < 3; row++) {
                 for (int k = 0; k < 3; k++) {
@@ -96,8 +98,8 @@ public:
     }
 
     // Arithmetic matrix operators
-    constexpr Mat3 operator+(const Mat3& other) const {
-        Mat3 result = zero;
+    constexpr Mat3T operator+(const Mat3T& other) const {
+        Mat3T result = zero;
         for (int col = 0; col < 3; col++) {
             for (int row = 0; row < 3; row++) {
                 result[col][row] = m[col][row] + other[col][row];
@@ -106,8 +108,8 @@ public:
 
         return result;
     }
-    constexpr Mat3 operator-(const Mat3& other) const {
-        Mat3 result = zero;
+    constexpr Mat3T operator-(const Mat3T& other) const {
+        Mat3T result = zero;
         for (int col = 0; col < 3; col++) {
             for (int row = 0; row < 3; row++) {
                 result[col][row] = m[col][row] - other[col][row];
@@ -116,8 +118,8 @@ public:
 
         return result;
     }
-    constexpr Mat3 operator*(const Mat3& other) const {
-        Mat3 result = zero;
+    constexpr Mat3T operator*(const Mat3T& other) const {
+        Mat3T result = zero;
         for (int col = 0; col < 3; col++) {
             for (int row = 0; row < 3; row++) {
                 for (int k = 0; k < 3; k++) {
@@ -130,7 +132,7 @@ public:
     }
 
     // Compound scalar assignment
-    constexpr Mat3& operator+=(const float scalar) {
+    constexpr Mat3T& operator+=(const float scalar) {
         for (int col = 0; col < 3; col++) {
             for (int row = 0; row < 3; row++) {
                 m[col][row] += scalar;
@@ -139,7 +141,7 @@ public:
 
         return *this;
     }
-    constexpr Mat3& operator-=(const float scalar) {
+    constexpr Mat3T& operator-=(const float scalar) {
         for (int col = 0; col < 3; col++) {
             for (int row = 0; row < 3; row++) {
                 m[col][row] -= scalar;
@@ -148,7 +150,7 @@ public:
 
         return *this;
     }
-    constexpr Mat3& operator*=(const float scalar) {
+    constexpr Mat3T& operator*=(const float scalar) {
         for (int col = 0; col < 3; col++) {
             for (int row = 0; row < 3; row++) {
                 m[col][row] *= scalar;
@@ -157,7 +159,7 @@ public:
 
         return *this;
     }
-    constexpr Mat3& operator/=(const float scalar) {
+    constexpr Mat3T& operator/=(const float scalar) {
         if (std::abs(scalar) < VELOCITY_MATH_EPSILON) {
             VELOCITY_MATH_ERROR("Tried to divide Mat3 by zero");
             return *this;
@@ -173,8 +175,8 @@ public:
     }
 
     // Arithmetic scalar operators
-    constexpr Mat3 operator+(const float scalar) const {
-        Mat3 result = zero;
+    constexpr Mat3T operator+(const float scalar) const {
+        Mat3T result = zero;
         for (int col = 0; col < 3; col++) {
             for (int row = 0; row < 3; row++) {
                 result[col][row] = m[col][row] + scalar;
@@ -183,8 +185,8 @@ public:
 
         return result;
     }
-    constexpr Mat3 operator-(const float scalar) const {
-        Mat3 result = zero;
+    constexpr Mat3T operator-(const float scalar) const {
+        Mat3T result = zero;
         for (int col = 0; col < 3; col++) {
             for (int row = 0; row < 3; row++) {
                 result[col][row] = m[col][row] - scalar;
@@ -193,8 +195,8 @@ public:
 
         return result;
     }
-    constexpr Mat3 operator*(const float scalar) const {
-        Mat3 mat = zero;
+    constexpr Mat3T operator*(const float scalar) const {
+        Mat3T mat = zero;
         for (int col = 0; col < 3; col++) {
             for (int row = 0; row < 3; row++) {
                 mat[col][row] = m[col][row] * scalar;
@@ -203,13 +205,13 @@ public:
 
         return mat;
     }
-    constexpr Mat3 operator/(const float scalar) const {
+    constexpr Mat3T operator/(const float scalar) const {
         if (std::abs(scalar) < VELOCITY_MATH_EPSILON) {
             VELOCITY_MATH_ERROR("Tried to divide Mat3 by zero");
             return *this;
         }
 
-        Mat3 result = zero;
+        Mat3T result = zero;
         for (int col = 0; col < 3; col++) {
             for (int row = 0; row < 3; row++) {
                 result[col][row] = m[col][row] / scalar;
@@ -220,7 +222,7 @@ public:
     }
 
     // Miscellaneous operators
-    friend Vector3 operator*(const Mat3& mat, const Vector3& vector) {
+    friend Vector3 operator*(const Mat3T& mat, const Vector3& vector) {
         Vector3 result = Vector3::zero;
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 3; col++) {
@@ -230,10 +232,10 @@ public:
 
         return result;
     }
-    friend Mat3 operator*(const float scalar, const Mat3& mat) {
+    friend Mat3T operator*(const float scalar, const Mat3T& mat) {
         return mat * scalar;
     }
-    constexpr Mat3 operator-() const {
+    constexpr Mat3T operator-() const {
         return *this * -1.0f;
     }
     constexpr float* operator[](const size_t column) {
@@ -252,8 +254,8 @@ public:
 
         return m[column];
     }
-    constexpr bool operator==(const Mat3& other) const {
-        Mat3 diff = abs(*this - other);
+    constexpr bool operator==(const Mat3T& other) const {
+        Mat3T diff = abs(*this - other);
         for (int col = 0; col < 3; col++) {
             for (int row = 0; row < 3; row++) {
                 if (diff[col][row] > VELOCITY_MATH_EPSILON)
@@ -263,10 +265,10 @@ public:
 
         return true;
     }
-    constexpr bool operator!=(const Mat3& other) const {
+    constexpr bool operator!=(const Mat3T& other) const {
         return !(*this == other);
     }
-    friend std::ostream& operator<<(std::ostream& os, const Mat3& mat) {
+    friend std::ostream& operator<<(std::ostream& os, const Mat3T& mat) {
         for (int row = 0; row < 3; row++) {
             os << '[';
             for (int col = 0; col < 3; col++) {
@@ -284,8 +286,8 @@ public:
 
     // Member methods
     [[nodiscard]] constexpr Vector3 column(const size_t index) const {
-        if (index >= 3|| index < 0) {
-            VELOCITY_MATH_ERROR("Tried to access column index out of bounds on Mat3");
+        if (index >= 3 || index < 0) {
+            VELOCITY_MATH_ERROR("Tried to access column index out of bounds on Mat3T");
             return {
                 m[0][0],
                 m[0][1],
@@ -300,7 +302,7 @@ public:
         };
     }
     [[nodiscard]] constexpr Vector3 row(const size_t index) const {
-        if (index >= 3|| index < 0) {
+        if (index >= 3 || index < 0) {
             VELOCITY_MATH_ERROR("Tried to access column index out of bounds on Mat3");
             return {
                 m[0][0],
@@ -320,13 +322,13 @@ public:
                m[1][0] * (m[0][1] * m[2][2] - m[2][1] * m[0][2]) +
                m[2][0] * (m[0][1] * m[1][2] - m[1][1] * m[0][2]);
     }
-    constexpr Mat3& transpose() {
+    constexpr Mat3T& transpose() {
         std::swap(m[0][1], m[1][0]);
         std::swap(m[0][2], m[2][0]);
         std::swap(m[1][2], m[2][1]);
         return *this;
     }
-    [[nodiscard]] constexpr Mat3 transposed() const {
+    [[nodiscard]] constexpr Mat3T transposed() const {
         return {
             m[0][0],
             m[1][0],
@@ -341,11 +343,11 @@ public:
             m[2][2]
         };
     }
-    constexpr Mat3& invert() {
+    constexpr Mat3T& invert() {
         *this = inverse();
         return *this;
     }
-    [[nodiscard]] constexpr Mat3 inverse() const {
+    [[nodiscard]] constexpr Mat3T inverse() const {
         const float det = determinant();
         if (std::abs(det) < VELOCITY_MATH_EPSILON) {
             VELOCITY_MATH_ERROR("Tried to get inverse of a matrix where the determinant is zero");
@@ -353,7 +355,7 @@ public:
         }
 
         const float invDet = 1 / det;
-        Mat3 result{
+        Mat3T result{
             (m[1][1] * m[2][2] - m[2][1] * m[1][2]) * invDet,
             -(m[1][0] * m[2][2] - m[2][0] * m[1][2]) * invDet,
             (m[1][0] * m[2][1] - m[2][0] * m[1][1]) * invDet,
@@ -375,8 +377,8 @@ public:
     }
 
     // Static members
-    static constexpr Mat3 abs(const Mat3& mat) {
-        Mat3 result = zero;
+    static constexpr Mat3T abs(const Mat3T& mat) {
+        Mat3T result = zero;
         for (int col = 0; col < 3; col++) {
             for (int row = 0; row < 3; row++) {
                 result[col][row] = std::abs(mat[col][row]);
@@ -385,8 +387,8 @@ public:
 
         return result;
     }
-    static constexpr Mat3 clamp(const Mat3& mat, const Mat3& min, const Mat3& max) {
-        Mat3 result = zero;
+    static constexpr Mat3T clamp(const Mat3T& mat, const Mat3T& min, const Mat3T& max) {
+        Mat3T result = zero;
         for (int col = 0; col < 3; col++) {
             for (int row = 0; row < 3; row++) {
                 result[col][row] = std::clamp(mat[col][row], min[col][row], max[col][row]);
@@ -395,8 +397,8 @@ public:
 
         return result;
     }
-    static constexpr Mat3 min(const Mat3& a, const Mat3& b) {
-        Mat3 result = zero;
+    static constexpr Mat3T min(const Mat3T& a, const Mat3T& b) {
+        Mat3T result = zero;
         for (int col = 0; col < 3; col++) {
             for (int row = 0; row < 3; row++) {
                 result[col][row] = std::min(a[col][row], b[col][row]);
@@ -405,8 +407,8 @@ public:
 
         return result;
     }
-    static constexpr Mat3 max(const Mat3& a, const Mat3& b) {
-        Mat3 result = zero;
+    static constexpr Mat3T max(const Mat3T& a, const Mat3T& b) {
+        Mat3T result = zero;
         for (int col = 0; col < 3; col++) {
             for (int row = 0; row < 3; row++) {
                 result[col][row] = std::max(a[col][row], b[col][row]);
@@ -417,6 +419,13 @@ public:
     }
 };
 
-constexpr Mat3 Mat3::zero = Mat3(0.0f);
-constexpr Mat3 Mat3::identity = Mat3(1.0f);
+using Mat3 = Mat3T<float>;
+using Mat3d = Mat3T<double>;
+using Mat3i = Mat3T<int>;
+using Mat3u = Mat3T<unsigned int>;
+
+template <typename T>
+constexpr Mat3T<T> Mat3T<T>::zero = Mat3T(0.0f);
+template <typename T>
+constexpr Mat3T<T> Mat3T<T>::identity = Mat3T(1.0f);
 }
